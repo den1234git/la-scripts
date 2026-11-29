@@ -13,6 +13,7 @@ commit / push する。git の操作は全部このスクリプト（プログ�
   - 会議の記録              meeting_logs/ の *.md と *.json → reports/meeting/
   - 消防チームの記録        shobo/ と shobo_team/ の直下の *.md → reports/shobo_team/
   - 板の番犬の巡回報告      watchdog_log.json と agent_suspects.json → reports/board_watch/
+  - 宝探しの状態            treasure_rotation.json → reports/treasure/
   - read_sheet（日記・教訓） READ_SHEET_PATH を設定した時だけ
   - 広場の記録              PLAZA_DIR を設定した時だけ
 
@@ -55,6 +56,7 @@ READ_SHEET_PATH = ""   # 例: read_sheet のファイル or フォルダのパ�
 PLAZA_DIR = ""         # 例: 広場の記録フォルダのパス
 WATCHDOG_LOG   = r"F:\ai_agent\inu\watchdog_log.json"
 AGENT_SUSPECTS = r"F:\掲示板専用\agent_suspects.json"
+TREASURE_ROTATION = r"F:\kagura\plaza\game\treasure_rotation.json"
 
 
 def now_str() -> str:
@@ -174,6 +176,9 @@ def gather() -> list:
         items.append((WATCHDOG_LOG,   "reports/board_watch/watchdog_log.json"))
     if os.path.isfile(AGENT_SUSPECTS):
         items.append((AGENT_SUSPECTS, "reports/board_watch/agent_suspects.json"))
+    # 宝探しの状態（回・ペア・引き継ぎの成否の記録）
+    if os.path.isfile(TREASURE_ROTATION):
+        items.append((TREASURE_ROTATION, "reports/treasure/treasure_rotation.json"))
     return items
 
 
