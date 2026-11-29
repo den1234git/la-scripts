@@ -14,8 +14,10 @@ commit / push する。git の操作は全部このスクリプト（プログ�
   - 消防チームの記録        shobo/ と shobo_team/ の直下の *.md → reports/shobo_team/
   - 板の番犬の巡回報告      watchdog_log.json と agent_suspects.json → reports/board_watch/
   - 宝探しの状態            treasure_rotation.json → reports/treasure/
+  - 確認用のログ            llm_backend.log / la_deliver.log / la_logon_start.log / village_daemon.log → reports/logs/
+  - 頭の割り当て設定        models.json → reports/status/models.json
   - read_sheet（日記・教訓） READ_SHEET_PATH を設定した時だけ
-  - 広場の記録              PLAZA_DIR を設定した時だけ
+  - 広場の記録              plaza.jsonl のみ → reports/plaza/（フォルダ一括の PLAZA_DIR は使わない）
 
 絶対に送らないもの:
   - 自由メモ（F:\\kagura\\free_memo には一切触らない。上のリストに経路自体がない）
@@ -57,6 +59,11 @@ PLAZA_DIR = ""         # 例: 広場の記録フォルダのパス
 WATCHDOG_LOG   = r"F:\ai_agent\inu\watchdog_log.json"
 AGENT_SUSPECTS = r"F:\掲示板専用\agent_suspects.json"
 TREASURE_ROTATION = r"F:\kagura\plaza\game\treasure_rotation.json"
+PLAZA_JSONL = r"F:\kagura\plaza\plaza.jsonl"   # 広場の共用メモ帳（発言・立ち寄りの追記記録）
+LLM_BACKEND_LOG = os.path.join(_DIR, "llm_backend.log")    # 誰がどの頭で呼ばれたか・フォールバックの記録
+DAEMON_LOG      = os.path.join(_DIR, "village_daemon.log") # 村デーモン自身の実行記録（各ジョブの成否・二重起動の有無）
+LA_LOGON_LOG    = os.path.join(_DIR, "la_logon_start.log") # 起動セット（デーモン＋Ollama）の記録
+MODELS_JSON     = os.path.join(_DIR, "models.json")        # 頭の割り当て設定（llm_backend の行き先表）
 
 
 def now_str() -> str:
@@ -179,6 +186,21 @@ def gather() -> list:
     # 宝探しの状態（回・ペア・引き継ぎの成否の記録）
     if os.path.isfile(TREASURE_ROTATION):
         items.append((TREASURE_ROTATION, "reports/treasure/treasure_rotation.json"))
+    # 広場の記録（plaza.jsonl だけを名指しで送る。フォルダ直下の他のファイルは送らない）
+    if os.path.isfile(PLAZA_JSONL):
+        items.append((PLAZA_JSONL, "reports/plaza/plaza.jsonl"))
+    # 確認用のログと設定（ムスビが実物で確認するために送る）
+    if os.path.isfile(LLM_BACKEND_LOG):
+        items.append((LLM_BACKEND_LOG, "reports/logs/llm_backend.log"))
+    if os.path.isfile(LOG_PATH):
+        # la_deliver.log 自身。コピーはこの実行の結果行が書かれる前に取るので、届く分は前回実行分まで
+        items.append((LOG_PATH, "reports/logs/la_deliver.log"))
+    if os.path.isfile(LA_LOGON_LOG):
+        items.append((LA_LOGON_LOG, "reports/logs/la_logon_start.log"))
+    if os.path.isfile(DAEMON_LOG):
+        items.append((DAEMON_LOG, "reports/logs/village_daemon.log"))
+    if os.path.isfile(MODELS_JSON):
+        items.append((MODELS_JSON, "reports/status/models.json"))
     return items
 
 
