@@ -1,0 +1,9 @@
+# la-scripts 配布リスト（1行に1ファイル名。# は注釈）
+# ここに足したファイルが、毎朝の同期で LA の server フォルダへコピー上書きされる。
+# la_scripts_sync.py 自身は書いても配られない（同期係は手で置く決まり）。
+seisaku_auto.py
+seisaku_html.py
+seisaku_notice.py
+seisaku_fix.py
+seisaku_playtest.py
+la_deliver.py
