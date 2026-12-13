@@ -18,6 +18,7 @@ commit / push する。git の操作は全部このスクリプト（プログ�
   - 頭の割り当て設定        models.json → reports/status/models.json
   - read_sheet（日記・教訓） READ_SHEET_PATH を設定した時だけ
   - 試験3・4の週次の解答    exam34_weekly/<日付>/ の exam34_*.jsonl と exam34_meta.json → reports/exam34/<日付>/
+  - 記憶力ゲームの日課      kioku_daily/ の scores.jsonl と weekly/*.md → reports/kioku_daily/（遊んだ画面 logs/ は送らない）
   - 広場の記録              plaza.jsonl のみ → reports/plaza/（フォルダ一括の PLAZA_DIR は使わない）
 
 絶対に送らないもの:
@@ -66,6 +67,7 @@ DAEMON_LOG      = os.path.join(_DIR, "village_daemon.log") # 村デーモン自�
 LA_LOGON_LOG    = os.path.join(_DIR, "la_logon_start.log") # 起動セット（デーモン＋Ollama）の記録
 MODELS_JSON     = os.path.join(_DIR, "models.json")        # 頭の割り当て設定（llm_backend の行き先表）
 EXAM34_DIR      = os.path.join(_DIR, "exam34_weekly")      # 試験3・4の週次の解答（水曜23:00枠の出力）
+KIOKU_DIR       = os.path.join(_DIR, "kioku_daily")        # 記憶力ゲームの日課（毎日13:30枠の出力）
 
 
 def now_str() -> str:
@@ -198,6 +200,16 @@ def gather() -> list:
                 if name.startswith("exam34_") and (name.endswith(".jsonl") or name == "exam34_meta.json"):
                     items.append((os.path.join(sub, name),
                                   f"reports/exam34/{day}/{name}"))
+    # 記憶力ゲームの日課（成績の履歴と週のまとめだけ。遊んだ画面 logs/ は送らない）
+    kioku_scores = os.path.join(KIOKU_DIR, "scores.jsonl")
+    if os.path.isfile(kioku_scores):
+        items.append((kioku_scores, "reports/kioku_daily/scores.jsonl"))
+    kioku_weekly = os.path.join(KIOKU_DIR, "weekly")
+    if os.path.isdir(kioku_weekly):
+        for name in sorted(os.listdir(kioku_weekly)):
+            if name.endswith(".md"):
+                items.append((os.path.join(kioku_weekly, name),
+                              f"reports/kioku_daily/{name}"))
     # 広場の記録（plaza.jsonl だけを名指しで送る。フォルダ直下の他のファイルは送らない）
     if os.path.isfile(PLAZA_JSONL):
         items.append((PLAZA_JSONL, "reports/plaza/plaza.jsonl"))
